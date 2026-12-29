@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>zero 的小站</title>
+<style>
+:root{
+  --ease-out:cubic-bezier(.16,1,.3,1);          /* Bezier Easing: easeOutExpo 入场 */
+  --ease-spring:cubic-bezier(.34,1.4,.64,1);    /* Motion 弹簧感回弹 */
+  --ease-soft:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0d1119;color:#eef1f6;line-height:1.7;overflow-x:hidden}
+/* React Bits Aurora 的低速 CSS 版：两团光晕慢慢漂，不抢戏 */
+.aurora{position:fixed;inset:-20%;z-index:-1;background:
+  radial-gradient(38% 30% at 22% 18%,rgba(90,120,220,.34),transparent 70%),
+  radial-gradient(34% 28% at 82% 30%,rgba(190,110,170,.26),transparent 70%),
+  radial-gradient(40% 34% at 55% 88%,rgba(70,160,150,.20),transparent 70%);
+  animation:drift 26s var(--ease-soft) infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,2%,0) scale(1.06)}}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+
+/* Liquid Glass：磨砂+饱和+内高光+边缘描边（折射仅 Chromium，磨砂是全平台降级） */
+.glass{background:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.22);border-radius:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.35)}
+.hero{text-align:center;padding:52px 18px 40px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.20),transparent 65%);opacity:0;transition:opacity .4s var(--ease-soft);pointer-events:none}
+.hero:hover::after{opacity:1}
+.hero h1{margin:0;font-size:36px;letter-spacing:3px}
+/* React Bits SplitText：逐字模糊入场，只用标题 */
+.hero h1 span{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(16px);animation:charIn .7s var(--ease-out) forwards;animation-delay:calc(var(--i)*65ms)}
+@keyframes charIn{to{opacity:1;filter:blur(0);transform:none}}
+/* Magic UI AnimatedShinyText */
+.shiny{margin:12px 0 0;background:linear-gradient(100deg,#9fb0cc 35%,#fff 50%,#9fb0cc 65%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shiny 4.5s linear infinite}
+@keyframes shiny{to{background-position:-220% 0}}
+
+/* Magic UI ShimmerButton + Animate UI 按压回弹/完成态 */
+.btn{margin-top:22px;border:1px solid rgba(255,255,255,.28);cursor:pointer;color:#fff;font-size:15px;
+  padding:10px 22px;border-radius:999px;position:relative;overflow:hidden;
+  background:linear-gradient(110deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  -webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);
+  transition:transform .35s var(--ease-spring)}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%);transform:translateX(-120%);animation:shimmer 3.2s var(--ease-soft) infinite}
+@keyframes shimmer{55%,100%{transform:translateX(120%)}}
+.btn:active{transform:scale(.94)}
+.btn .ico{display:inline-block;transition:transform .35s var(--ease-spring)}
+.btn.done .ico{transform:scale(1.25) rotate(-8deg)}
+
+h2{margin:40px 0 14px;font-size:21px}
+/* Magic UI MagicCard 聚光 + Motion 入场/按压 */
+.card{padding:18px;margin:12px 0;position:relative;overflow:hidden;border-radius:18px;
+  opacity:0;transform:translateY(22px) scale(.985);
+  transition:opacity .65s var(--ease-out),transform .65s var(--ease-out)}
+.card.in{opacity:1;transform:none}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.14),transparent 65%);opacity:0;transition:opacity .35s var(--ease-soft);pointer-events:none}
+.card:hover::before{opacity:1}
+@media(hover:hover){.card:hover{transform:translateY(-3px);transition:opacity .65s var(--ease-out),transform .45s var(--ease-spring)}}
+.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:#c3cede;font-size:15px}
+.tag{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);color:#dbe7ff;border-radius:999px;padding:2px 11px;font-size:12px;margin-bottom:8px}
+
+.progress{height:10px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:14px 0 8px}
+.bar{height:100%;width:0;border-radius:99px;position:relative;
+  background:linear-gradient(90deg,#e8b4c8,#f2d5a0);transition:width 1.5s var(--ease-out)}
+.bar::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);animation:shimmer 2.6s var(--ease-soft) infinite}
+/* NumberFlow：等宽数字，滚动时不跳位 */
+.num{font-variant-numeric:tabular-nums;font-weight:600;color:#fff}
+.excerpt{white-space:pre-wrap;color:#dbe2ef;font-size:15px;border-radius:16px;padding:18px}
+footer{text-align:center;color:#8b96ab;font-size:13px;margin-top:46px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .hero h1 span,.card{opacity:1;filter:none;transform:none}
+}
+</style></head><body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="wrap">
+<div class="hero glass" id="hero">
+  <h1 id="title" aria-label="zero 的小站">zero 的小站</h1>
+  <p class="shiny">AI 动画 · 小说 · 慢慢做，认真做</p>
+  <button class="btn" id="copyBtn" type="button"><span class="ico" id="copyIco">⧉</span> <span id="copyTxt">复制本站链接</span></button>
+</div>
+
+<h2>🎬 AI 动画作品</h2>
+<div class="card glass"><span class="tag">歌词动画</span><h3>台湾之夏 · 歌词动画</h3><p>无字幕版，伤感钢琴与弦乐。夏天、海风和没说出口的话。</p></div>
+<div class="card glass"><span class="tag">12 秒 · 35mm 胶片感</span><h3>渡轮窗边</h3><p>短发女孩靠在渡轮舷窗边，镜头缓缓推近。没有台词，只有海和心事。</p></div>
+<div class="card glass"><span class="tag">69 秒 · 竖屏短剧</span><h3>渡轮相遇</h3><p>两个人在渡轮上相遇的爱情短剧，有对白、有字幕，钢琴弦乐配乐。</p></div>
+
+<h2>📖 小说连载</h2>
+<div class="card glass" id="novelCard"><span class="tag">现代篇 · 连载中</span><h3>《兰若寺》</h3>
+<p>五百年前，她替他挡了那一下，残魂封在老槐树下的骨灰坛里。五百年后，他在拆迁工地挖出了坛子。她无身体、无身份证、怕阳光；他是普通青年。两个人要在现代把日子过下去，躲开黑山老妖，一点点攒阳德，换她重获身体——代价是失去五百年的记忆。</p>
+<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="22.4" aria-label="小说第一部进度"><div class="bar" id="bar"></div></div>
+<p>进度：楔子 + 第 1–44 章，约 <span class="num" id="words">0.00</span> 万字 / 第一部 60 万字（<span class="num" id="pct">0.0</span>%）</p></div>
+
+<h2>楔子节选</h2>
+<div class="excerpt glass">五百年前，宁采臣第一次在兰若寺过夜，袖口是破的。
+
+他赶路错过了宿头，抱着书箱站在东厢房门口，先问能不能借住一晚，又补了一句：“我可以扫院子。”
+
+门里的人笑了一声。聂小倩端着油灯出来，看了看他被树枝挂开的袖子，说：“进来吧。院子不用扫，夜里风大。”
+
+她煮了茶。茶叶放得多了些，苦得他眉头直皱，他还是端起来喝完，又自己添了半杯热水。
+
+“不好喝就别喝了。”她说。
+
+“热的就行。”他把杯子捧在手里，“这一路没喝过热的。”</div>
+
+<footer>zero · 2026</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* SplitText：标题逐字（保留 aria-label 给读屏） */
+  var title = document.getElementById("title");
+  var text = title.textContent; title.textContent = "";
+  Array.from(text).forEach(function(ch, i){
+    var s = document.createElement("span");
+    s.textContent = ch === " " ? "\u00A0" : ch;
+    s.style.setProperty("--i", i); s.setAttribute("aria-hidden","true");
+    title.appendChild(s);
+  });
+
+  /* MagicCard / Liquid Glass 高光跟随指针 */
+  document.querySelectorAll(".card,.hero").forEach(function(el){
+    el.addEventListener("pointermove", function(e){
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", ((e.clientX-r.left)/r.width*100)+"%");
+      el.style.setProperty("--my", ((e.clientY-r.top)/r.height*100)+"%");
+    });
+  });
+
+  /* Bezier Easing 思路：JS 求解 cubic-bezier(.16,1,.3,1)，供数字滚动用 */
+  function bezier(x1,y1,x2,y2){
+    function sample(t,a,b){var u=1-t;return 3*u*u*t*a+3*u*t*t*b+t*t*t;}
+    function slope(t,a,b){var u=1-t;return 3*u*u*a+6*u*t*(b-a)+3*t*t*(1-b);}
+    return function(x){
+      if(x<=0)return 0; if(x>=1)return 1;
+      var t=x;
+      for(var i=0;i<6;i++){var err=sample(t,x1,x2)-x; if(Math.abs(err)<1e-5)break;
+        var d=slope(t,x1,x2); if(Math.abs(d)<1e-6)break; t-=err/d;}
+      return sample(t,y1,y2);
+    };
+  }
+  var easeOutExpo = bezier(.16,1,.3,1);
+
+  /* NumberFlow 式数字滚动 + 进度条，滚到小说卡才播 */
+  var started=false;
+  function playProgress(){
+    if(started) return; started=true;
+    var bar=document.getElementById("bar"),
+        words=document.getElementById("words"),
+        pct=document.getElementById("pct");
+    bar.style.width="22.4%";
+    if(reduced){ words.textContent="13.44"; pct.textContent="22.4"; return; }
+    var t0=performance.now(), dur=1500;
+    (function frame(now){
+      var p=Math.min((now-t0)/dur,1), v=easeOutExpo(p);
+      words.textContent=(13.44*v).toFixed(2);
+      pct.textContent=(22.4*v).toFixed(1);
+      if(p<1) requestAnimationFrame(frame);
+    })(t0);
+  }
+
+  /* Motion 式滚动入场 stagger */
+  var cards=document.querySelectorAll(".card");
+  if(reduced || !("IntersectionObserver" in window)){
+    cards.forEach(function(c){c.classList.add("in");}); playProgress();
+  }else{
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(en.isIntersecting){
+          var idx=Array.prototype.indexOf.call(cards,en.target);
+          en.target.style.transitionDelay=((idx%3)*70)+"ms";
+          en.target.classList.add("in");
+          if(en.target.id==="novelCard") playProgress();
+          io.unobserve(en.target);
+        }
+      });
+    },{threshold:.18});
+    cards.forEach(function(c){io.observe(c);});
+  }
+
+  /* Animate UI 式复制按钮：按压回弹 + 完成态 */
+  var btn=document.getElementById("copyBtn"),
+      ico=document.getElementById("copyIco"),
+      txt=document.getElementById("copyTxt"), timer=null;
+  btn.addEventListener("click",function(){
+    function done(){
+      btn.classList.add("done"); ico.textContent="✓"; txt.textContent="已复制";
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        btn.classList.remove("done"); ico.textContent="⧉"; txt.textContent="复制本站链接";
+      },1800);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(location.href).then(done).catch(done);
+    }else{
+      var ta=document.createElement("textarea");
+      ta.value=location.href; document.body.appendChild(ta);
+      ta.select(); try{document.execCommand("copy");}catch(e){}
+      ta.remove(); done();
+    }
+  });
+})();
+</script>
+</body></html>
